@@ -3,14 +3,12 @@ typeset -g DOTFILES_ZSH_DIR="${${(%):-%x}:A:h}/.zsh"
 [[ -n ${ZSH_DEBUGRC:-} ]] && zmodload zsh/zprof
 
 # Order matters: paths first, then completion, integrations and plugins.
-# Personal aliases load last so they can override framework defaults.
-for zsh_module in environment toolchains completion compatibility fzf integrations; do
-  source "$DOTFILES_ZSH_DIR/$zsh_module.zsh"
+# Personal aliases load last.
+for zsh_module in \
+  environment.zsh toolchains.zsh completion.zsh compatibility.zsh \
+  fzf.zsh integrations.zsh fzf-git.sh plugins.zsh aliases.zsh; do
+  source "$DOTFILES_ZSH_DIR/$zsh_module"
 done
 unset zsh_module
-
-[[ -r "$DOTFILES_ZSH_DIR/fzf-git.sh" ]] && source "$DOTFILES_ZSH_DIR/fzf-git.sh"
-source "$DOTFILES_ZSH_DIR/plugins.zsh"
-source "$DOTFILES_ZSH_DIR/aliases.zsh"
 [[ -n ${ZSH_DEBUGRC:-} ]] && zprof
 true

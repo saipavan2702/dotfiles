@@ -99,33 +99,17 @@
     "command": "prettier.forceFormatDocument"
   },
   {
-    "key": "shift+cmd+e",
-    "command": "workbench.view.explorer",
-    "when": "viewContainer.workbench.view.explorer.enabled"
-  },
-  {
-    "key": "shift+cmd+e",
-    "command": "-workbench.view.explorer",
-    "when": "viewContainer.workbench.view.explorer.enabled"
-  },
-  {
-    "command": "runCommands",
+    "command": "editor.action.marker.nextInFiles",
     "key": "cmd+]",
-    "args": {
-      "commands": ["editor.action.marker.nextInFiles"]
-    },
     "when": "editorFocus"
   },
   {
-    "command": "runCommands",
+    "command": "editor.action.marker.prevInFiles",
     "key": "cmd+[",
-    "args": {
-      "commands": ["editor.action.marker.prevInFiles"]
-    },
     "when": "editorFocus"
   },
 
-  // Editor vim movments
+  // Editor vim movements
   {
     "key": "cmd+k",
     "command": "workbench.action.navigateUp",
@@ -152,7 +136,7 @@
     "when": "editorFocus"
   },
 
-  // Terminal vim movments
+  // Terminal vim movements
   {
     "key": "cmd+k",
     "command": "workbench.action.terminal.focusPreviousPane",
