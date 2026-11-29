@@ -16,15 +16,15 @@ return {
 
                     local opts = { buf = vim.api.nvim_get_current_buf(), remap = false }
 
-                    vim.keymap.set("n", "<leader>P", function()
+                    vim.keymap.set("n", "<leader>gP", function()
                         vim.cmd.Git("push")
                     end, opts)
 
-                    vim.keymap.set("n", "<leader>p", function()
+                    vim.keymap.set("n", "<leader>gU", function()
                         vim.cmd.Git("pull --rebase")
                     end, opts)
 
-                    vim.keymap.set("n", "<leader>t", ":Git push -u origin ", opts)
+                    vim.keymap.set("n", "<leader>gT", ":Git push -u origin ", opts)
                 end,
             })
         end,
@@ -41,23 +41,26 @@ return {
                 end
 
                 -- Navigation
-                map("n", "]h", gs.next_hunk, "Next Hunk")
-                map("n", "[h", gs.prev_hunk, "Prev Hunk")
+                map("n", "]h", function()
+                    gs.nav_hunk("next")
+                end, "Next Hunk")
+                map("n", "[h", function()
+                    gs.nav_hunk("prev")
+                end, "Prev Hunk")
 
                 -- Actions
-                map("n", "<leader>gs", gs.stage_hunk, "Stage hunk")
+                map("n", "<leader>gs", gs.stage_hunk, "Stage/unstage hunk")
                 map("n", "<leader>gr", gs.reset_hunk, "Reset hunk")
 
                 map("v", "<leader>gs", function() -- stage selected hunk
                     gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-                end, "Stage hunk")
+                end, "Stage/unstage hunk")
                 map("v", "<leader>gr", function() -- reset selected hunk
                     gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
                 end, "Reset hunk")
 
                 map("n", "<leader>gS", gs.stage_buffer, "Stage buffer") -- stage whole buffer
                 map("n", "<leader>gR", gs.reset_buffer, "Reset buffer") -- unstage whole buffer
-                map("n", "<leader>gu", gs.undo_stage_hunk, "Undo stage hunk")
                 map("n", "<leader>gp", gs.preview_hunk, "Preview hunk")
                 map("n", "<leader>gbl", function()
                     gs.blame_line({ full = true })

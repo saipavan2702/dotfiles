@@ -12,11 +12,6 @@ zsh-update() {
   zinit self-update || return
   zinit update --all || return
 
-  if [[ -d "$HOME/.oh-my-zsh/.git" ]]; then
-    print -r -- 'Updating Oh My Zsh helpers...'
-    command git -C "$HOME/.oh-my-zsh" pull --ff-only || return
-  fi
-
   print -r -- 'Shell updates complete. Open a new terminal tab to load them.'
 }
 
@@ -132,7 +127,7 @@ ips() {
 # ============================================================================
 #                                    Maven
 # ============================================================================
-alias mvnc='mvn clean install -DskipCodeOwnersCheck=true -Dmaven.javadoc.skip -Dspotbugs.skip -Dpmd.skip -Dcheckstyle.skip -DODOenv=true -DskipITs=true -DskipUTs=true -DskipTests -Dmaven.javadoc.skip=true -P TS1'
+alias mvnc='mvn clean install -DskipCodeOwnersCheck=true -Dspotbugs.skip -Dpmd.skip -Dcheckstyle.skip -DODOenv=true -DskipITs=true -DskipUTs=true -DskipTests -Dmaven.javadoc.skip=true -P TS1'
 alias mvncit='mvn clean install -DskipTests=true'
 
 # ============================================================================
@@ -144,14 +139,8 @@ alias gf='git fetch'
 alias gs='git status'
 alias gd='git diff'
 
-git() {
-  if [[ "$1" == "lg" ]]; then
-    shift
-    command git log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit "$@"
-  else
-    command git "$@"
-  fi
-}
+# Graphical Git log; leave the git executable untouched.
+alias glg='git log --color --graph --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset" --abbrev-commit'
 
 quick_commit() {
   local commit_message="$*"

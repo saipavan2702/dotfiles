@@ -6,54 +6,6 @@ return {
         local lualine = require("lualine")
         local lazy_status = require("lazy.status")
 
-        local colors = {
-            bg = "#011628",
-            bg_dark = "#011423",
-            bg_highlight = "#143652",
-            fg = "#CBE0F0",
-            fg_dark = "#B4D0E9",
-            blue = "#7AA2F7",
-            cyan = "#7DCFFF",
-            green = "#9ECE6A",
-            orange = "#FF9E64",
-            purple = "#BB9AF7",
-            red = "#F7768E",
-            yellow = "#E0AF68",
-        }
-
-        local function mode_color(bg)
-            return { fg = colors.bg_dark, bg = bg, gui = "bold" }
-        end
-
-        local lualine_theme = {
-            normal = {
-                a = mode_color(colors.blue),
-                b = { fg = colors.fg, bg = colors.bg_highlight },
-                c = { fg = colors.fg_dark, bg = colors.bg_dark },
-            },
-            insert = {
-                a = mode_color(colors.green),
-                b = { fg = colors.fg, bg = colors.bg_highlight },
-            },
-            visual = {
-                a = mode_color(colors.purple),
-                b = { fg = colors.fg, bg = colors.bg_highlight },
-            },
-            replace = {
-                a = mode_color(colors.red),
-                b = { fg = colors.fg, bg = colors.bg_highlight },
-            },
-            command = {
-                a = mode_color(colors.yellow),
-                b = { fg = colors.fg, bg = colors.bg_highlight },
-            },
-            inactive = {
-                a = { fg = colors.fg_dark, bg = colors.bg_dark, gui = "bold" },
-                b = { fg = colors.fg_dark, bg = colors.bg_dark },
-                c = { fg = colors.fg_dark, bg = colors.bg_dark },
-            },
-        }
-
         local function hide_in_width()
             return vim.fn.winwidth(0) > 80
         end
@@ -63,14 +15,12 @@ return {
             fmt = function(str)
                 return " " .. str
             end,
-            separator = { right = "" },
             padding = { left = 1, right = 1 },
         }
 
         local branch = {
             "branch",
             icon = "",
-            color = { fg = colors.cyan, gui = "bold" },
         }
 
         local diff = {
@@ -100,7 +50,6 @@ return {
         local lazy_updates = {
             lazy_status.updates,
             cond = lazy_status.has_updates,
-            color = { fg = colors.orange, gui = "bold" },
         }
 
         local lazy_extension = {
@@ -111,10 +60,19 @@ return {
                     end,
                 },
                 lualine_b = {
-                    function()
-                        local stats = require("lazy").stats()
-                        return "loaded: " .. stats.loaded .. "/" .. stats.count
-                    end,
+                    {
+                        function()
+                            local stats = require("lazy").stats()
+                            return "loaded: " .. stats.loaded .. "/" .. stats.count
+                        end,
+                        separator = { right = "" },
+                        color = function()
+                            if (vim.g.colors_name or ""):match("^tokyonight") then
+                                local colors = require("tokyonight.colors").setup()
+                                return { fg = colors.fg_dark, bg = colors.bg_popup }
+                            end
+                        end,
+                    },
                 },
                 lualine_c = { lazy_updates },
                 lualine_z = {
@@ -123,7 +81,6 @@ return {
                             return os.date("%H:%M")
                         end,
                         icon = "",
-                        color = { fg = colors.cyan, gui = "bold" },
                     },
                 },
             },
@@ -133,10 +90,10 @@ return {
         lualine.setup({
             options = {
                 icons_enabled = true,
-                theme = lualine_theme,
+                theme = "auto",
                 globalstatus = true,
                 component_separators = { left = "|", right = "|" },
-                section_separators = "",
+                section_separators = { left = "", right = "" },
                 disabled_filetypes = {
                     statusline = { "snacks_dashboard", "dashboard", "alpha" },
                 },
@@ -157,7 +114,7 @@ return {
                 lualine_y = {},
                 lualine_z = {},
             },
-            extensions = { lazy_extension, "mason", "quickfix", "trouble" },
+            extensions = { lazy_extension, "mason", "quickfix", "fugitive", "oil" },
         })
     end,
 }

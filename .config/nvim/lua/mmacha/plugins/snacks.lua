@@ -112,8 +112,15 @@ return {
                     grep = vim.deepcopy(file_defaults),
                     explorer = vim.deepcopy(file_defaults),
                 },
+                win = {
+                    input = {
+                        keys = { ["<Esc>"] = { "close", mode = { "n", "i" } } },
+                    },
+                },
                 layout = {
-                    preset = "telescope",
+                    preset = function()
+                        return vim.o.columns < 120 and "vertical" or "default"
+                    end,
                     cycle = false,
                 },
             },
@@ -234,32 +241,97 @@ return {
                 live_grep()
             end, { desc = "Live grep" })
         end,
-        -- NOTE: Keymaps
         keys = {
+            { "<leader>pf", find_files, desc = "Find files" },
             {
-                "<leader>ff",
-                find_files,
-                desc = "Find Files",
-            },
-            {
-                "<leader>fF",
+                "<leader>pF",
                 function()
                     find_files({ cwd = current_dir() })
                 end,
-                desc = "Find Files in Current Dir",
+                desc = "Find files beside current file",
             },
             {
-                "<leader>fg",
-                live_grep,
-                desc = "Find Text",
+                "<leader>pc",
+                function()
+                    find_files({ cwd = vim.fn.stdpath("config") })
+                end,
+                desc = "Find config files",
+            },
+            { "<leader>ps", live_grep, desc = "Search text" },
+            { "<leader>pr", recent_files, desc = "Recent files" },
+            {
+                "<leader>pb",
+                function()
+                    picker().buffers()
+                end,
+                desc = "Open buffers",
             },
             {
-                "<leader>fr",
-                recent_files,
-                desc = "Find Recent Files",
+                "<leader>pg",
+                function()
+                    picker().git_files()
+                end,
+                desc = "Git files",
             },
             {
-                "<leader>lg",
+                "<leader>pR",
+                function()
+                    picker().resume()
+                end,
+                desc = "Resume picker",
+            },
+            {
+                "<leader>pd",
+                function()
+                    picker().diagnostics()
+                end,
+                desc = "Workspace diagnostics",
+            },
+            {
+                "<leader>pl",
+                function()
+                    picker().lines()
+                end,
+                desc = "Search current buffer",
+            },
+            {
+                "<leader>pC",
+                function()
+                    picker().commands()
+                end,
+                desc = "Commands",
+            },
+            {
+                "<leader>pw",
+                function()
+                    picker().grep_word(file_opts())
+                end,
+                mode = { "n", "x" },
+                desc = "Search word or selection",
+            },
+            {
+                "<leader>pW",
+                function()
+                    picker().grep_word(file_opts({ search = vim.fn.expand("<cWORD>") }))
+                end,
+                desc = "Search WORD",
+            },
+            {
+                "<leader>pk",
+                function()
+                    picker().keymaps()
+                end,
+                desc = "Search shortcuts",
+            },
+            {
+                "<leader>ph",
+                function()
+                    picker().help()
+                end,
+                desc = "Help pages",
+            },
+            {
+                "<leader>gL",
                 function()
                     require("snacks").lazygit()
                 end,
@@ -270,159 +342,35 @@ return {
                 function()
                     require("snacks").lazygit.log()
                 end,
-                desc = "Lazygit Logs",
-            },
-            {
-                "<leader>rN",
-                function()
-                    require("snacks").rename.rename_file()
-                end,
-                desc = "Fast Rename Current File",
-            },
-            {
-                "<leader>dB",
-                function()
-                    require("snacks").bufdelete()
-                end,
-                desc = "Delete or Close Buffer  (Confirm)",
-            },
-            {
-                "<leader>oo",
-                find_files,
-                desc = "Open File Picker",
-            },
-            {
-                "<leader>of",
-                find_files,
-                desc = "Find Files",
-            },
-            {
-                "<leader>oF",
-                function()
-                    find_files({ cwd = current_dir() })
-                end,
-                desc = "Find Files in Current Dir",
-            },
-            {
-                "<leader>oc",
-                function()
-                    find_files({ cwd = vim.fn.stdpath("config") })
-                end,
-                desc = "Find Config File",
-            },
-            {
-                "<leader>pf",
-                find_files,
-                desc = "Find Files",
-            },
-            {
-                "<leader>pF",
-                function()
-                    find_files({ cwd = current_dir() })
-                end,
-                desc = "Find Files in Current Dir",
-            },
-            {
-                "<leader>pc",
-                function()
-                    find_files({ cwd = vim.fn.stdpath("config") })
-                end,
-                desc = "Find Config File",
-            },
-            {
-                "<leader>pb",
-                function()
-                    picker().buffers()
-                end,
-                desc = "Find Buffers",
-            },
-            {
-                "<leader>pr",
-                recent_files,
-                desc = "Find Recent Files",
-            },
-            {
-                "<leader>pg",
-                function()
-                    picker().git_files()
-                end,
-                desc = "Find Git Files",
-            },
-            {
-                "<leader>pR",
-                function()
-                    picker().resume()
-                end,
-                desc = "Resume Picker",
-            },
-            {
-                "<leader>pd",
-                function()
-                    picker().diagnostics()
-                end,
-                desc = "Find Diagnostics",
-            },
-            {
-                "<leader>pl",
-                function()
-                    picker().lines()
-                end,
-                desc = "Find Lines in Buffer",
-            },
-            {
-                "<leader>pC",
-                function()
-                    picker().commands({ layout = { preset = "select" } })
-                end,
-                desc = "Find Commands",
-            },
-            {
-                "<leader>ps",
-                live_grep,
-                desc = "Grep",
-            },
-            {
-                "<leader>pws",
-                function()
-                    picker().grep_word(file_opts())
-                end,
-                desc = "Search Selection or Word",
-                mode = { "n", "x" },
-            },
-            {
-                "<leader>pWs",
-                function()
-                    picker().grep_word(file_opts({ search = vim.fn.expand("<cWORD>") }))
-                end,
-                desc = "Find connected words under cursor",
-            },
-            {
-                "<leader>pk",
-                function()
-                    picker().keymaps({ layout = { preset = "ivy" } })
-                end,
-                desc = "Search Keymaps",
+                desc = "Lazygit log",
             },
             {
                 "<leader>gbr",
                 function()
-                    picker().git_branches({ layout = { preset = "select" } })
+                    picker().git_branches()
                 end,
-                desc = "Pick and Switch Git Branches",
+                desc = "Switch Git branch",
+            },
+            {
+                "<leader>fr",
+                function()
+                    require("snacks").rename.rename_file()
+                end,
+                desc = "Rename file",
+            },
+            {
+                "<leader>bd",
+                function()
+                    require("snacks").bufdelete()
+                end,
+                desc = "Close buffer",
             },
             {
                 "<leader>th",
                 function()
-                    picker().colorschemes({ layout = { preset = "ivy" } })
+                    picker().colorschemes()
                 end,
-                desc = "Pick Color Schemes",
-            },
-            {
-                "<leader>vh",
-                function()
-                    picker().help()
-                end,
-                desc = "Help Pages",
+                desc = "Choose theme",
             },
         },
     },

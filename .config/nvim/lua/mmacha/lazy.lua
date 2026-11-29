@@ -23,6 +23,7 @@ require("lazy").setup({
     { import = "mmacha.plugins" },
     { import = "mmacha.plugins.lsp" },
 }, {
+    ui = { border = "rounded" },
     checker = {
         enabled = true,
         notify = false,

@@ -184,7 +184,7 @@ if [[ $__fzf_git_fzf ]]; then
 else
   # Redefine this function to change the options
   _fzf_git_fzf() {
-    fzf --height 50% --tmux 90%,70% \
+    fzf --height 50% \
       --layout reverse --multi --min-height 20+ \
       --no-separator --header-border horizontal \
       --border-label-pos 2 \
@@ -197,7 +197,7 @@ fi
 _fzf_git_check() {
   git rev-parse > /dev/null 2>&1 && return
 
-  [[ -n $TMUX ]] && tmux display-message "Not in a git repository"
+  printf '%s\n' "Not in a git repository" >&2
   return 1
 }
 
@@ -208,8 +208,7 @@ _fzf_git_files() {
   local root query extract_file_name
 
   # Outside a git repository, fall back to the file search of fzf.
-  # --force-tty-in is required when the caller has no tty on its standard
-  # input, which is the case for the tmux bindings.
+  # Read from the terminal even when standard input is redirected.
   if ! git rev-parse > /dev/null 2>&1; then
     root=$PWD
     if [[ -n $HOME ]] && [[ $root == "$HOME" || $root == "$HOME"/* ]]; then

@@ -93,8 +93,8 @@ local server_configs = {
             "vue",
             "astro",
         },
-        init_options = {
-            userLanguages = { astro = "html" },
+        settings = {
+            tailwindCSS = { includeLanguages = { astro = "html" } },
         },
     },
 
@@ -142,17 +142,17 @@ return {
                     vim.keymap.set(mode, lhs, rhs, { buf = ev.buf, silent = true, desc = desc })
                 end
 
-                map("n", "gR", picker("lsp_references"), "Show LSP references")
+                map("n", "grr", picker("lsp_references"), "Show LSP references")
                 map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
                 map("n", "gd", picker("lsp_definitions"), "Show LSP definitions")
-                map("n", "gi", picker("lsp_implementations"), "Show LSP implementations")
-                map("n", "gt", picker("lsp_type_definitions"), "Show LSP type definitions")
-                map({ "n", "v" }, "<leader>vca", vim.lsp.buf.code_action, "Code actions")
-                map("n", "<leader>rn", vim.lsp.buf.rename, "Smart rename")
-                map("n", "<leader>D", picker("diagnostics", { bufnr = ev.buf }), "Show buffer diagnostics")
+                map("n", "gri", picker("lsp_implementations"), "Show LSP implementations")
+                map("n", "grt", picker("lsp_type_definitions"), "Show LSP type definitions")
+                map({ "n", "v" }, "<leader>la", vim.lsp.buf.code_action, "Code actions")
+                map("n", "<leader>ln", vim.lsp.buf.rename, "Smart rename")
+                map("n", "<leader>lD", picker("diagnostics", { bufnr = ev.buf }), "Show buffer diagnostics")
                 map("n", "<leader>ld", vim.diagnostic.open_float, "Show line diagnostics")
                 map("n", "K", vim.lsp.buf.hover, "Show documentation")
-                map("n", "<leader>rs", "<cmd>lsp restart<CR>", "Restart LSP")
+                map("n", "<leader>lr", "<cmd>lsp restart<CR>", "Restart LSP")
                 map("n", "[d", function()
                     vim.diagnostic.jump({ count = -vim.v.count1 })
                 end, "Go to previous diagnostic")
@@ -164,7 +164,7 @@ return {
                         bufnr = ev.buf,
                     })
                 end, "Toggle inlay hints")
-                map("i", "<C-h>", vim.lsp.buf.signature_help, "Signature help")
+                map("i", "<C-s>", vim.lsp.buf.signature_help, "Signature help")
                 local function symbols(kinds)
                     return function()
                         require("snacks").picker.lsp_workspace_symbols({

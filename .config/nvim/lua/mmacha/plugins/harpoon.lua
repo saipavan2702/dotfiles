@@ -15,32 +15,22 @@ return {
             },
         })
 
-        vim.keymap.set("n", "<leader>a", function()
+        vim.keymap.set("n", "<leader>ha", function()
             harpoon:list():add()
-        end, { desc = "Harpoon add file" })
-        vim.keymap.set("n", "<C-e>", function()
+        end, { desc = "Bookmark file" })
+        vim.keymap.set("n", "<leader>hh", function()
             harpoon.ui:toggle_quick_menu(harpoon:list())
-        end)
-
-        vim.keymap.set("n", "<C-y>", function()
-            harpoon:list():select(1)
-        end)
-        vim.keymap.set("n", "<C-i>", function()
-            harpoon:list():select(2)
-        end)
-        vim.keymap.set("n", "<C-n>", function()
-            harpoon:list():select(3)
-        end)
-        -- Ctrl-S belongs to tmux. Leader+4 works inside and outside tmux.
-        vim.keymap.set("n", "<leader>4", function()
-            harpoon:list():select(4)
-        end, { desc = "Harpoon file 4" })
-
-        vim.keymap.set("n", "<C-S-P>", function()
+        end, { desc = "Bookmark menu" })
+        for i = 1, 4 do
+            vim.keymap.set("n", "<leader>" .. i, function()
+                harpoon:list():select(i)
+            end, { desc = "Bookmark " .. i })
+        end
+        vim.keymap.set("n", "<leader>hp", function()
             harpoon:list():prev()
-        end)
-        vim.keymap.set("n", "<C-S-N>", function()
+        end, { desc = "Previous bookmark" })
+        vim.keymap.set("n", "<leader>hn", function()
             harpoon:list():next()
-        end)
+        end, { desc = "Next bookmark" })
     end,
 }

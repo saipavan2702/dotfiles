@@ -4,7 +4,7 @@ return {
     "olrtg/nvim-emmet",
     keys = {
         {
-            "<leader>xe",
+            "<leader>cE",
             function()
                 require("nvim-emmet").wrap_with_abbreviation()
             end,

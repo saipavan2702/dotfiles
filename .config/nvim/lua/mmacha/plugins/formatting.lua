@@ -56,7 +56,7 @@ return {
             formatters_by_ft = formatters_by_ft,
         })
 
-        vim.keymap.set({ "n", "v" }, "<leader>mp", function()
+        vim.keymap.set({ "n", "v" }, "<leader>cf", function()
             conform.format({
                 async = false,
                 lsp_format = "fallback",
