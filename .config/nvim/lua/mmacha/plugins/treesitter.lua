@@ -74,7 +74,7 @@ return {
 
             vim.api.nvim_create_user_command("TSInstallConfigured", function()
                 if vim.fn.executable("tree-sitter") == 0 then
-                    vim.notify("tree-sitter CLI is required; run brew bundle first", vim.log.levels.WARN)
+                    vim.notify("tree-sitter CLI is required; run brew install tree-sitter", vim.log.levels.WARN)
                     return
                 end
 

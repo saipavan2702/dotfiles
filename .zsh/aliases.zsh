@@ -138,6 +138,7 @@ alias gb='git branch'
 alias gf='git fetch'
 alias gs='git status'
 alias gd='git diff'
+alias gpv='git push --verbose'
 
 # Graphical Git log; leave the git executable untouched.
 alias glg='git log --color --graph --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset" --abbrev-commit'
