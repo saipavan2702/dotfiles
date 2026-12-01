@@ -12,3 +12,6 @@ done
 unset zsh_module
 [[ -n ${ZSH_DEBUGRC:-} ]] && zprof
 true
+export PATH="/usr/local/bin:$PATH"
+alias xper='ssh -o StrictHostKeyChecking=no mmacha@100.96.48.158 -v'
+alias xper2='ssh -o StrictHostKeyChecking=no mmacha@100.92.140.77 -v'
