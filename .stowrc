@@ -5,3 +5,4 @@
 --ignore=\\.gitignore
 --ignore=^\\.github$
 --ignore=^README\\.md$
+--ignore=^nvim[.]log$
