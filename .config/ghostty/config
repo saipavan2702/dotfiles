@@ -60,6 +60,8 @@ custom-shader = shaders/cursor_smear.glsl
 # custom-shader = shaders/in-game-crt.glsl
 # custom-shader = shaders/inside-the-matrix.glsl
 # custom-shader = shaders/just-snow.glsl
+# custom-shader = shaders/lantern-cursor.glsl
+# custom-shader = shaders/lantern-cursor-linux.glsl
 # custom-shader = shaders/last_letter_zoom.glsl
 # custom-shader = shaders/manga_slash.glsl
 # custom-shader = shaders/matrix-hallway.glsl
@@ -126,6 +128,16 @@ window-padding-x = 0,0
 window-padding-y = 0,0
 window-decoration = true
 window-colorspace = "display-p3"
+
+# Blade Runner theme and two-pass bloom (horizontal before vertical)
+# theme = blade-runner
+# custom-shader = shaders/blade-runner-bloom-h.glsl
+# custom-shader = shaders/blade-runner-bloom-v.glsl
+# background-opacity = 1
+# custom-shader-animation = false
+# macOS bloom settings
+# window-colorspace = display-p3
+# font-thicken = true
 window-theme = dark
 confirm-close-surface = false
 
