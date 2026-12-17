@@ -22,5 +22,9 @@
     "terminal.integrated.fontSize": 11,
     "workbench.colorTheme": "Monokai Vibrant",
     "editor.minimap.enabled": false,
-    "workbench.experimental.modernUI": false
+    "workbench.experimental.modernUI": false,
+    "[cpp]": {
+        "editor.defaultFormatter": "ms-vscode.cpptools",
+        "editor.formatOnSave": true
+    }
 }
