@@ -3,7 +3,7 @@
 default_language = "cpp"
 theme = "purple"
 workspace_dir = "~/cp-sublime"
-editor = "cursor --wait {file}"
+editor = "code --wait {file}"
 cses_session = ""
 
 [handles]

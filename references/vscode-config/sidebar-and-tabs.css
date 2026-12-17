@@ -16,12 +16,12 @@
   height: var(--titlebar-height);
 }
 
-/** style(sidebar) hide explorer actions buttons (cursor editor) */
+/** style(sidebar) hide explorer actions buttons */
 div:has(> .sidebar2-compositeComponent) > :first-child {
   display: none;
 }
 
-/** fix(tags) add traffic offset (cursor editor) */
+/** fix(tags) add traffic offset */
 .inline-tabs-placeholder {
   width: calc(var(--traffic-X) + 68px);
 }
