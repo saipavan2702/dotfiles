@@ -70,8 +70,8 @@ local settings: OmniWMSettings = {
         parkingEdgeMasksEnabled = true,
         raiseOnMouseFocus = false,
     },
-    gaps = { size = 5, outer = { top = 5, bottom = 5, left = 5, right = 5 } },
-    general = { defaultLayoutType = "niri", hotkeysEnabled = true, animationsEnabled = false, preventSleepEnabled = false },
+    gaps = { size = 24, outer = { top = 5, bottom = 5, left = 5, right = 5 } },
+    general = { defaultLayoutType = "dwindle", hotkeysEnabled = true, animationsEnabled = false, preventSleepEnabled = false },
     niri = {
         allowOverscroll = false,
         alwaysCenterSingleColumn = true,
@@ -349,6 +349,9 @@ local settings: OmniWMSettings = {
         { binding = "Unassigned", id = "moveColumnToWorkspace.11" },
         { binding = "Unassigned", id = "moveColumnToWorkspace.12" },
         { binding = "Unassigned", id = "moveColumnToWorkspace.13" },
+    },
+    workspaceBar = {
+        enabled = false,
     },
 }
 return settings
