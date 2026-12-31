@@ -1,62 +1,58 @@
-local opts = { noremap = true, silent = true }
+local map = vim.keymap.set
+local silent = { silent = true }
 
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
-vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "moves lines down in visual selection" })
-vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "moves lines up in visual selection" })
+map("v", "J", ":m '>+1<CR>gv=gv", { desc = "moves lines down in visual selection" })
+map("v", "K", ":m '<-2<CR>gv=gv", { desc = "moves lines up in visual selection" })
 
-vim.keymap.set("n", "J", "mzJ`z")
-vim.keymap.set("n", "<C-d>", "<C-d>zz", { desc = "move down in buffer with cursor centered" })
-vim.keymap.set("n", "<C-u>", "<C-u>zz", { desc = "move up in buffer with cursor centered" })
-vim.keymap.set("n", "n", "nzzzv")
-vim.keymap.set("n", "N", "Nzzzv")
+map("n", "J", "mzJ`z")
+map("n", "<C-d>", "<C-d>zz", { desc = "move down in buffer with cursor centered" })
+map("n", "<C-u>", "<C-u>zz", { desc = "move up in buffer with cursor centered" })
+map("n", "n", "nzzzv")
+map("n", "N", "Nzzzv")
 
 -- Move through wrapped prose by screen line; counts still address real lines.
 for _, key in ipairs({ "j", "k" }) do
-    vim.keymap.set({ "n", "x" }, key, function()
+    map({ "n", "x" }, key, function()
         return vim.v.count == 0 and "g" .. key or key
     end, { expr = true, silent = true, desc = "Move " .. (key == "j" and "down" or "up") .. " a screen line" })
 end
 
-vim.keymap.set("v", "<", "<gv", opts)
-vim.keymap.set("v", ">", ">gv", opts)
+map("v", "<", "<gv", silent)
+map("v", ">", ">gv", silent)
 
 -- Replace a visual selection without overwriting the yank register.
-vim.keymap.set("v", "p", '"_dp', opts)
+map("v", "p", '"_dp', silent)
 
--- Copies or Yank to system clipboard
-vim.keymap.set("n", "<leader>Y", [["+Y]], { desc = "Copy line to system clipboard" })
+map("n", "<leader>Y", [["+Y]], { desc = "Copy line to system clipboard" })
 
--- The terminal input path can deliver Command-C after a mouse drag. Without an
--- explicit mapping Neovim treats the trailing `c` as the Visual change command,
--- deleting the selection and entering Insert mode. Ignore that automatic event
--- so the selection stays active and the user can choose y, "*y, or "+y.
-vim.keymap.set("x", "<D-c>", "<Nop>", {
+-- Some terminals send Cmd-C after a mouse drag. Ignore it so the trailing
+-- "c" doesn't replace the selection and enter Insert mode.
+map("x", "<D-c>", "<Nop>", {
     desc = "Ignore automatic terminal copy event",
     silent = true,
 })
 
 -- Delete without overwriting the yank register.
-vim.keymap.set({ "n", "v" }, "<leader>cd", [["_d]], { desc = "Delete without replacing yank" })
+map({ "n", "v" }, "<leader>cd", [["_d]], { desc = "Delete without replacing yank" })
 
 -- Escape Insert mode and clear search highlighting.
-vim.keymap.set("i", "<C-c>", "<Esc>")
-vim.keymap.set("n", "<C-c>", ":nohl<CR>", { desc = "Clear search hl", silent = true })
--- Unmaps Q in normal mode
-vim.keymap.set("n", "Q", "<nop>")
+map("i", "<C-c>", "<Esc>")
+map("n", "<C-c>", ":nohl<CR>", { desc = "Clear search hl", silent = true })
+map("n", "Q", "<nop>")
 
 -- Move between Neovim splits without a terminal multiplexer.
-vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Focus left split" })
-vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Focus lower split" })
-vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Focus upper split" })
-vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Focus right split" })
+map("n", "<C-h>", "<C-w>h", { desc = "Focus left split" })
+map("n", "<C-j>", "<C-w>j", { desc = "Focus lower split" })
+map("n", "<C-k>", "<C-w>k", { desc = "Focus upper split" })
+map("n", "<C-l>", "<C-w>l", { desc = "Focus right split" })
 
--- prevent x delete from registering when next paste
-vim.keymap.set("n", "x", '"_x', opts)
+-- Keep the last yank when deleting one character.
+map("n", "x", '"_x', silent)
 
--- Replace the word cursor is on globally
-vim.keymap.set(
+map(
     "n",
     "<leader>cR",
     [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
@@ -64,24 +60,24 @@ vim.keymap.set(
 )
 
 -- Make the current file executable without interpolating its name into a shell command.
-vim.keymap.set("n", "<leader>cx", function()
+map("n", "<leader>cx", function()
     local path = vim.api.nvim_buf_get_name(0)
     if path == "" then
         vim.notify("Save the file before making it executable", vim.log.levels.WARN)
         return
     end
 
-    vim.system({ "chmod", "+x", path }, { text = true }, function(result)
-        vim.schedule(function()
-            if result.code == 0 then
-                vim.notify("Made executable: " .. vim.fn.fnamemodify(path, ":~"))
-                return
-            end
+    local function report_result(result)
+        if result.code == 0 then
+            vim.notify("Made executable: " .. vim.fn.fnamemodify(path, ":~"))
+            return
+        end
 
-            local detail = vim.trim(result.stderr or "")
-            vim.notify(detail ~= "" and detail or "chmod failed", vim.log.levels.ERROR)
-        end)
-    end)
+        local detail = vim.trim(result.stderr or "")
+        vim.notify(detail ~= "" and detail or "chmod failed", vim.log.levels.ERROR)
+    end
+
+    vim.system({ "chmod", "+x", path }, { text = true }, vim.schedule_wrap(report_result))
 end, { desc = "Make current file executable" })
 
 -- Highlight yanked text.
@@ -98,46 +94,45 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 })
 
 -- Tabs and splits.
-vim.keymap.set("n", "<leader>to", "<cmd>tabnew<CR>", { desc = "New tab" })
-vim.keymap.set("n", "<leader>tx", "<cmd>tabclose<CR>", { desc = "Close tab" })
-vim.keymap.set("n", "<leader>tn", "<cmd>tabnext<CR>", { desc = "Next tab" })
-vim.keymap.set("n", "<leader>tp", "<cmd>tabprevious<CR>", { desc = "Previous tab" })
-vim.keymap.set("n", "<leader>tf", "<cmd>tab split<CR>", { desc = "Current buffer in new tab" })
-vim.keymap.set("n", "<leader>sv", "<C-w>v", { desc = "Vertical split" })
-vim.keymap.set("n", "<leader>sh", "<C-w>s", { desc = "Horizontal split" })
-vim.keymap.set("n", "<leader>se", "<C-w>=", { desc = "Equal split sizes" })
-vim.keymap.set("n", "<leader>sx", "<cmd>close<CR>", { desc = "Close split" })
+map("n", "<leader>to", "<cmd>tabnew<CR>", { desc = "New tab" })
+map("n", "<leader>tx", "<cmd>tabclose<CR>", { desc = "Close tab" })
+map("n", "<leader>tn", "<cmd>tabnext<CR>", { desc = "Next tab" })
+map("n", "<leader>tp", "<cmd>tabprevious<CR>", { desc = "Previous tab" })
+map("n", "<leader>tf", "<cmd>tab split<CR>", { desc = "Current buffer in new tab" })
+map("n", "<leader>sv", "<C-w>v", { desc = "Vertical split" })
+map("n", "<leader>sh", "<C-w>s", { desc = "Horizontal split" })
+map("n", "<leader>se", "<C-w>=", { desc = "Equal split sizes" })
+map("n", "<leader>sx", "<cmd>close<CR>", { desc = "Close split" })
 
--- Copy filepath to the clipboard
-vim.keymap.set("n", "<leader>cp", function()
-    local filePath = vim.fn.expand("%:~") -- Gets the file path relative to the home directory
-    vim.fn.setreg("+", filePath) -- Copy the file path to the clipboard register
-    print("File path copied to clipboard: " .. filePath)
+map("n", "<leader>cp", function()
+    local path = vim.fn.expand("%:~")
+    vim.fn.setreg("+", path)
+    print("File path copied to clipboard: " .. path)
 end, { desc = "Copy file path to clipboard" })
 
--- Preserve diagnostic styling while toggling all diagnostic decorations.
-vim.keymap.set("n", "<leader>lx", function()
+-- Toggles
+map("n", "<leader>lx", function()
     vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, { desc = "Toggle diagnostics" })
 
-vim.keymap.set("n", "<leader>tw", function()
+map("n", "<leader>tw", function()
     vim.wo.wrap = not vim.wo.wrap
     vim.wo.linebreak = vim.wo.wrap
 end, { desc = "Toggle word wrap" })
 
-vim.keymap.set("n", "<leader>ts", function()
+map("n", "<leader>ts", function()
     vim.wo.spell = not vim.wo.spell
 end, { desc = "Toggle spelling" })
 
-vim.keymap.set("n", "<leader>cw", function()
+map("n", "<leader>cw", function()
     local view = vim.fn.winsaveview()
     vim.cmd([[keeppatterns %s/\s\+$//e]])
     vim.fn.winrestview(view)
 end, { desc = "Trim trailing whitespace" })
 
--- Neovim 0.12 ships an undo-tree viewer. Keep the existing command and shortcut.
+-- Load the built-in undo tree on first use.
 vim.api.nvim_create_user_command("UndotreeToggle", function()
     vim.cmd.packadd("nvim.undotree")
     vim.cmd.Undotree()
 end, { desc = "Toggle native undo tree" })
-vim.keymap.set("n", "<leader>u", "<cmd>UndotreeToggle<CR>", { desc = "Toggle undo tree" })
+map("n", "<leader>u", "<cmd>UndotreeToggle<CR>", { desc = "Toggle undo tree" })

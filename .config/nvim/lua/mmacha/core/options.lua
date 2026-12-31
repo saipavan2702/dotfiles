@@ -1,11 +1,7 @@
--- vim.g.loaded_netrw = 0
--- vim.g.loaded_netrwPlugin = 0
--- vim.cmd("let g:netrw_liststyle = 3")
--- Disable netrw banner
-vim.cmd("let g:netrw_banner = 0")
+vim.g.netrw_banner = 0
 
 -- line numbers
-vim.opt.nu = true
+vim.opt.number = true
 vim.opt.relativenumber = true
 
 -- editing behavior
@@ -28,8 +24,6 @@ vim.opt.expandtab = true
 vim.opt.smartindent = true
 vim.opt.wrap = false
 
--- Keep code buffers unwrapped by default; enable text wrapping per filetype if needed
-
 -- backup and undo
 vim.opt.swapfile = false
 vim.opt.backup = false
@@ -37,7 +31,7 @@ local undodir = vim.fn.stdpath("state") .. "/undo"
 if vim.fn.isdirectory(undodir) == 0 then
     vim.fn.mkdir(undodir, "p")
 end
--- Read existing undo history during the transition; new files go to state/undo.
+-- Keep old Vim undo files readable. New history goes in Neovim’s state directory.
 vim.opt.undodir = { undodir, vim.fn.expand("~/.vim/undodir") }
 vim.opt.undofile = true
 
@@ -78,11 +72,11 @@ end
 
 function _G.mmacha_tabline()
     local items = {}
+    local current = vim.api.nvim_get_current_tabpage()
 
     for index, tab in ipairs(vim.api.nvim_list_tabpages()) do
-        local is_current = tab == vim.api.nvim_get_current_tabpage()
         items[#items + 1] = "%" .. index .. "T"
-        items[#items + 1] = is_current and "%#TabLineSel#" or "%#TabLine#"
+        items[#items + 1] = tab == current and "%#TabLineSel#" or "%#TabLine#"
         local title = tabpage_title(tab):gsub("%%", "%%%%")
         items[#items + 1] = " " .. index .. ":" .. title .. " "
     end
@@ -93,11 +87,11 @@ end
 
 vim.opt.tabline = "%!v:lua.mmacha_tabline()"
 
--- Keep folds open by default; folding can be enabled per buffer.
-vim.o.foldenable = true
-vim.o.foldmethod = "manual"
-vim.o.foldlevel = 99
-vim.o.foldcolumn = "0"
+-- Start with all manual folds open.
+vim.opt.foldenable = true
+vim.opt.foldmethod = "manual"
+vim.opt.foldlevel = 99
+vim.opt.foldcolumn = "0"
 
 -- window splits
 vim.opt.splitright = true
@@ -138,6 +132,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.api.nvim_create_autocmd("BufReadPost", {
     group = core_options_group,
+    desc = "Return to the last cursor position",
     callback = function()
         local mark = vim.api.nvim_buf_get_mark(0, '"')
         local line_count = vim.api.nvim_buf_line_count(0)

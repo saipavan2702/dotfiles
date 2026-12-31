@@ -1,30 +1,40 @@
--- JDTLS needs Java 21+, independently of the JDK used by project builds.
--- Other machines can use `brew install openjdk@21` or set JDTLS_JAVA_HOME.
-local server_home = vim.env.JDTLS_JAVA_HOME
-if not server_home or server_home == "" then
-    server_home = nil
-    for _, path in ipairs({
-        vim.fn.stdpath("data") .. "/jdks/temurin-21",
-        "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
-        "/usr/local/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
-    }) do
-        if vim.fn.executable(path .. "/bin/java") == 1 then
-            server_home = path
-            break
+-- JDTLS 1.64 needs Java 25. Project builds still use their own JAVA_HOME.
+local function java_version(home)
+    if not home or home == "" then
+        return nil
+    end
+    local ok, lines = pcall(vim.fn.readfile, home .. "/release")
+    if ok then
+        return tonumber(table.concat(lines, "\n"):match('JAVA_VERSION="(%d+)'))
+    end
+end
+
+local function server_java_home()
+    if vim.env.JDTLS_JAVA_HOME and vim.env.JDTLS_JAVA_HOME ~= "" then
+        return vim.env.JDTLS_JAVA_HOME
+    end
+
+    local sdkman = vim.env.SDKMAN_DIR or vim.fn.expand("~/.sdkman")
+    local candidates = {
+        vim.fn.stdpath("data") .. "/jdks/temurin-25",
+        sdkman .. "/candidates/java/current",
+        "/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home",
+        "/usr/local/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home",
+        vim.env.JAVA_HOME,
+    }
+    for _, home in ipairs(candidates) do
+        if vim.fn.executable(home .. "/bin/java") == 1 and (java_version(home) or 0) >= 25 then
+            return home
         end
     end
 end
 
+local server_home = server_java_home()
 local runtimes = {}
 local project_home = vim.env.JAVA_HOME
-if project_home and project_home ~= "" then
-    local ok, release = pcall(vim.fn.readfile, project_home .. "/release")
-    if ok then
-        local version = table.concat(release, "\n"):match('JAVA_VERSION="(%d+)')
-        if version then
-            runtimes[1] = { name = "JavaSE-" .. version, path = project_home, default = true }
-        end
-    end
+local version = java_version(project_home)
+if version then
+    runtimes[1] = { name = "JavaSE-" .. version, path = project_home, default = true }
 end
 
 return {

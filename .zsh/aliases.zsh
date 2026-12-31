@@ -19,8 +19,7 @@ ql() {
 # ============================================================================
 #                                     SSH
 # ============================================================================
-# Explicit escape hatch for disposable hosts only. Normal `ssh` keeps host-key
-# verification enabled so a spoofed server cannot silently impersonate a host.
+# Only for disposable hosts. This skips SSH host key checks.
 ssh-insecure-hostkey() {
   command ssh \
     -o StrictHostKeyChecking=no \
@@ -64,7 +63,7 @@ mkcd() {
 # ============================================================================
 #                             IP addresses (macOS)
 # ============================================================================
-# Public IPv4 seen by OpenDNS; this is a DNS lookup, not an HTTP proxy check.
+# OpenDNS reports the public IP it sees for this DNS request.
 alias publicip='dig +time=2 +tries=1 +short myip.opendns.com @resolver1.opendns.com'
 
 # Usage: localip [interface]. Default to the interface used by the IPv4 route.
@@ -121,7 +120,7 @@ alias gs='git status'
 alias gd='git diff'
 alias gpv='git push --verbose'
 
-# Graphical Git log; leave the git executable untouched.
+# Show branches and commits as a graph.
 alias glg='git log --color --graph --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset" --abbrev-commit'
 
 quick_commit() {
@@ -164,8 +163,8 @@ alias lat='la --sort=newest'
 # No depth means unlimited recursion. Use ./123 for a numeric directory name.
 _eza_tree() {
   local flags="$1"
-  shift
   local -a depth_args
+  shift
 
   if [[ ${1-} == <-> ]]; then
     if (( $1 < 1 )); then

@@ -5,6 +5,7 @@ local function current_dir()
     return name ~= "" and vim.fs.dirname(name) or vim.uv.cwd()
 end
 
+-- Dashboard actions can pass the dashboard itself as the first argument.
 local function clean_opts(opts)
     if type(opts) ~= "table" or opts.items or opts.sections then
         return {}
@@ -27,12 +28,27 @@ local function find_files(opts)
     picker().files(file_opts(opts))
 end
 
+local function find_files_here()
+    find_files({ cwd = current_dir() })
+end
+
+local function find_config_files()
+    find_files({ cwd = vim.fn.stdpath("config") })
+end
+
 local function live_grep(opts)
     picker().grep(file_opts(opts))
 end
 
 local function recent_files(opts)
     picker().recent(clean_opts(opts))
+end
+
+-- Resolve the picker when the shortcut runs, after Snacks has loaded.
+local function pick(name)
+    return function()
+        picker()[name]()
+    end
 end
 
 local function dashboard_status()
@@ -65,12 +81,10 @@ local function dashboard_status()
 end
 
 return {
-    -- HACK: docs @ https://github.com/folke/snacks.nvim/blob/main/docs
     {
         "folke/snacks.nvim",
         priority = 1000,
         lazy = false,
-        -- NOTE: Options
         opts = {
             styles = {
                 input = {
@@ -80,7 +94,6 @@ return {
                     },
                 },
             },
-            -- Snacks Modules
             bigfile = {
                 enabled = true,
             },
@@ -91,7 +104,6 @@ return {
                 enabled = true,
                 exclude = { "latex" },
             },
-            -- HACK: read picker docs @ https://github.com/folke/snacks.nvim/blob/main/docs/picker.md
             picker = {
                 enabled = true,
                 ui_select = true,
@@ -144,46 +156,11 @@ return {
                         end
                     end,
                     keys = {
-                        {
-                            icon = " ",
-                            key = "f",
-                            desc = "Find File",
-                            action = function()
-                                find_files()
-                            end,
-                        },
-                        {
-                            icon = " ",
-                            key = "F",
-                            desc = "Find Here",
-                            action = function()
-                                find_files({ cwd = current_dir() })
-                            end,
-                        },
-                        {
-                            icon = " ",
-                            key = "g",
-                            desc = "Find Text",
-                            action = function()
-                                live_grep()
-                            end,
-                        },
-                        {
-                            icon = " ",
-                            key = "r",
-                            desc = "Recent Files",
-                            action = function()
-                                recent_files()
-                            end,
-                        },
-                        {
-                            icon = " ",
-                            key = "c",
-                            desc = "Config",
-                            action = function()
-                                find_files({ cwd = vim.fn.stdpath("config") })
-                            end,
-                        },
+                        { icon = " ", key = "f", desc = "Find File", action = find_files },
+                        { icon = " ", key = "F", desc = "Find Here", action = find_files_here },
+                        { icon = " ", key = "g", desc = "Find Text", action = live_grep },
+                        { icon = " ", key = "r", desc = "Recent Files", action = recent_files },
+                        { icon = " ", key = "c", desc = "Config", action = find_config_files },
                         { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
                         { icon = "󰒲 ", key = "L", desc = "Lazy", action = ":Lazy" },
                         { icon = " ", key = "q", desc = "Quit", action = ":qa" },
@@ -229,13 +206,9 @@ return {
                 find_files()
             end, { desc = "Find files" })
 
-            vim.api.nvim_create_user_command("FindFilesHere", function()
-                find_files({ cwd = current_dir() })
-            end, { desc = "Find files in current file directory" })
+            vim.api.nvim_create_user_command("FindFilesHere", find_files_here, { desc = "Find files in current file directory" })
 
-            vim.api.nvim_create_user_command("FindConfigFiles", function()
-                find_files({ cwd = vim.fn.stdpath("config") })
-            end, { desc = "Find Neovim config files" })
+            vim.api.nvim_create_user_command("FindConfigFiles", find_config_files, { desc = "Find Neovim config files" })
 
             vim.api.nvim_create_user_command("FindText", function()
                 live_grep()
@@ -243,64 +216,16 @@ return {
         end,
         keys = {
             { "<leader>pf", find_files, desc = "Find files" },
-            {
-                "<leader>pF",
-                function()
-                    find_files({ cwd = current_dir() })
-                end,
-                desc = "Find files beside current file",
-            },
-            {
-                "<leader>pc",
-                function()
-                    find_files({ cwd = vim.fn.stdpath("config") })
-                end,
-                desc = "Find config files",
-            },
+            { "<leader>pF", find_files_here, desc = "Find files beside current file" },
+            { "<leader>pc", find_config_files, desc = "Find config files" },
             { "<leader>ps", live_grep, desc = "Search text" },
             { "<leader>pr", recent_files, desc = "Recent files" },
-            {
-                "<leader>pb",
-                function()
-                    picker().buffers()
-                end,
-                desc = "Open buffers",
-            },
-            {
-                "<leader>pg",
-                function()
-                    picker().git_files()
-                end,
-                desc = "Git files",
-            },
-            {
-                "<leader>pR",
-                function()
-                    picker().resume()
-                end,
-                desc = "Resume picker",
-            },
-            {
-                "<leader>pd",
-                function()
-                    picker().diagnostics()
-                end,
-                desc = "Workspace diagnostics",
-            },
-            {
-                "<leader>pl",
-                function()
-                    picker().lines()
-                end,
-                desc = "Search current buffer",
-            },
-            {
-                "<leader>pC",
-                function()
-                    picker().commands()
-                end,
-                desc = "Commands",
-            },
+            { "<leader>pb", pick("buffers"), desc = "Open buffers" },
+            { "<leader>pg", pick("git_files"), desc = "Git files" },
+            { "<leader>pR", pick("resume"), desc = "Resume picker" },
+            { "<leader>pd", pick("diagnostics"), desc = "Workspace diagnostics" },
+            { "<leader>pl", pick("lines"), desc = "Search current buffer" },
+            { "<leader>pC", pick("commands"), desc = "Commands" },
             {
                 "<leader>pw",
                 function()
@@ -316,20 +241,8 @@ return {
                 end,
                 desc = "Search WORD",
             },
-            {
-                "<leader>pk",
-                function()
-                    picker().keymaps()
-                end,
-                desc = "Search shortcuts",
-            },
-            {
-                "<leader>ph",
-                function()
-                    picker().help()
-                end,
-                desc = "Help pages",
-            },
+            { "<leader>pk", pick("keymaps"), desc = "Search shortcuts" },
+            { "<leader>ph", pick("help"), desc = "Help pages" },
             {
                 "<leader>gL",
                 function()
@@ -344,13 +257,7 @@ return {
                 end,
                 desc = "Lazygit log",
             },
-            {
-                "<leader>gbr",
-                function()
-                    picker().git_branches()
-                end,
-                desc = "Switch Git branch",
-            },
+            { "<leader>gbr", pick("git_branches"), desc = "Switch Git branch" },
             {
                 "<leader>fr",
                 function()
@@ -365,13 +272,7 @@ return {
                 end,
                 desc = "Close buffer",
             },
-            {
-                "<leader>th",
-                function()
-                    picker().colorschemes()
-                end,
-                desc = "Choose theme",
-            },
+            { "<leader>th", pick("colorschemes"), desc = "Choose theme" },
         },
     },
 }

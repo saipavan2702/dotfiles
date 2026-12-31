@@ -2,9 +2,7 @@
 " => General
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 set history=500
-filetype on
-filetype plugin on
-filetype indent on
+filetype plugin indent on
 set autoread
 set mouse=a
 set encoding=UTF-8
@@ -18,12 +16,12 @@ set smarttab
 set shiftwidth=4
 set tabstop=4
 " Keep screen wrapping at word boundaries; format text to a maximum of 500 columns.
-set lbr
-set tw=500
+set linebreak
+set textwidth=500
 
-set ai "Auto indent
-set si "Smart indent
-set wrap "Wrap lines
+set autoindent
+set smartindent
+set wrap
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " => Colors and Fonts
@@ -50,14 +48,14 @@ set noshowmode
 set showcmd
 set cmdheight=1
 
-" A buffer becomes hidden when it is abandoned
+" Keep unsaved buffers open when switching files.
 set hidden
 set ignorecase
 set smartcase
 set hlsearch
 set incsearch
 
-" Don't redraw while executing macros (good performance config)
+" Skip redraws while running macros.
 set lazyredraw
 set magic
 set showmatch
@@ -104,16 +102,16 @@ cnoreabbrev <expr> Tabe getcmdtype() ==# ':' && getcmdline() ==# 'Tabe' ? 'tabe'
 " => VIM Plugins
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 if !empty(globpath(&runtimepath, 'autoload/plug.vim'))
-call plug#begin('~/.vim/plugged')
+    call plug#begin('~/.vim/plugged')
 
-Plug 'preservim/nerdtree'
-Plug 'ryanoasis/vim-devicons'
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
-Plug 'junegunn/fzf.vim'
-Plug 'itchyny/lightline.vim'
-Plug 'ghifarit53/tokyonight-vim'
+    Plug 'preservim/nerdtree'
+    Plug 'ryanoasis/vim-devicons'
+    Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+    Plug 'junegunn/fzf.vim'
+    Plug 'itchyny/lightline.vim'
+    Plug 'ghifarit53/tokyonight-vim'
 
-call plug#end()
+    call plug#end()
 endif
 
 set termguicolors
@@ -137,7 +135,7 @@ let NERDTreeRespectWildIgnore=1
 let NERDTreeIgnore = ['\.DS_Store$', '\.min\.\(js\|css\)$', '^\.Trash','^\.cache','^\.cisco','^\.vnc','^\.vpn','^\.ossh','^\.oci','^\.vscode']
 
 if executable('fd')
-  let $FZF_DEFAULT_COMMAND = 'fd --type f --hidden --exclude .git'
+    let $FZF_DEFAULT_COMMAND = 'fd --type f --hidden --exclude .git'
 endif
 
 let mapleader = " "

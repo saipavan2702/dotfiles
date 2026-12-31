@@ -1,5 +1,4 @@
-# Update the shell's separately managed components through one entry point.
-# Stop on failure, and let a new shell load the updated plugin binaries.
+# Run zsh-update manually. Open a new tab to pick up the changes.
 zsh-update() {
   if (( ! $+functions[zinit] )); then
     print -u2 'zsh-update: Zinit is not loaded'
@@ -15,21 +14,32 @@ zsh-update() {
 
 zsh-doctor() {
   emulate -L zsh
-  local tool key widget binding rc=0
+  local tool key widget binding
+  local failed=0
 
   for tool in git fzf atuin starship zoxide bat eza python3; do
-    command -v "$tool" || { print "Missing $tool"; rc=1; }
+    if ! command -v "$tool"; then
+      print "Missing $tool"
+      failed=1
+    fi
   done
-  [[ -s "$ZSH_COMPDUMP" ]] || { print 'Missing completion dump'; rc=1; }
+
+  if [[ ! -s "$ZSH_COMPDUMP" ]]; then
+    print 'Missing completion dump'
+    failed=1
+  fi
 
   for key widget in '^I' fzf-tab-complete '^R' atuin-search '^X^R' fzf-history-widget; do
     binding=$(bindkey "$key")
     print -r -- "$binding"
-    [[ ${binding##* } == "$widget" ]] || { print "Expected $key to run $widget"; rc=1; }
+    if [[ ${binding##* } != "$widget" ]]; then
+      print "Expected $key to run $widget"
+      failed=1
+    fi
   done
 
-  (( rc )) || print 'Shell checks passed'
-  return $rc
+  (( failed )) && return 1
+  print 'Shell checks passed'
 }
 
 ztprof() {

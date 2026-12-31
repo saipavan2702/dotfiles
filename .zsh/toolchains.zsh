@@ -1,5 +1,4 @@
-# Node.js (lazy NVM loading)
-# Load NVM only when requested; ordinary shells keep Homebrew Node startup fast.
+# Use Homebrew Node until the first nvm command.
 for nvm_init in "${NVM_DIR:-$HOME/.nvm}/nvm.sh" /opt/homebrew/opt/nvm/nvm.sh /usr/local/opt/nvm/nvm.sh; do
   if [[ -r "$nvm_init" ]]; then
     typeset -g _dotfiles_nvm_init="$nvm_init"
@@ -20,8 +19,7 @@ if [[ -z ${JAVA_HOME:-} || ! -d "$JAVA_HOME" ]]; then
   java_home_candidate=""
 
   if [[ -x /usr/libexec/java_home ]]; then
-    # macOS discovers registered JDK bundles in these locations. Avoid
-    # launching java_home on machines with no registered Java runtime.
+    # Skip the macOS Java install prompt when no JDK is registered.
     java_jdk_bundles=(
       "$HOME"/Library/Java/JavaVirtualMachines/*(N-/)
       /Library/Java/JavaVirtualMachines/*(N-/)
@@ -40,36 +38,30 @@ if [[ -z ${JAVA_HOME:-} || ! -d "$JAVA_HOME" ]]; then
   unset java_home_candidate
 fi
 
-# Maven: prefer package-manager installs before inherited variables or PATH entries.
-# This lets an SDKMAN/Homebrew upgrade supersede an older parent-shell value.
-maven_home_candidate=""
-for candidate in \
-  /opt/homebrew/opt/maven \
-  /usr/local/opt/maven \
-  "$HOME/.sdkman/candidates/maven/current" \
-  "${M3_HOME:-}" \
-  "${MAVEN_HOME:-}"; do
-  if [[ -n "$candidate" && -x "$candidate/bin/mvn" ]]; then
-    maven_home_candidate="$candidate"
-    break
-  fi
-done
+# Prefer the current Homebrew or SDKMAN install over an inherited Maven path.
+_dotfiles_setup_maven_home() {
+  local candidate
+  local -a homes=(
+    /opt/homebrew/opt/maven
+    /usr/local/opt/maven
+    "$HOME/.sdkman/candidates/maven/current"
+    "${M3_HOME:-}"
+    "${MAVEN_HOME:-}"
+  )
+  (( $+commands[mvn] )) && homes+=("${commands[mvn]:A:h:h}")
 
-if [[ -z "$maven_home_candidate" ]] && (( $+commands[mvn] )); then
-  maven_home_candidate="${commands[mvn]:A:h:h}"
-fi
-
-if [[ -x "$maven_home_candidate/bin/mvn" ]]; then
-  export M3_HOME="$maven_home_candidate"
-  export MAVEN_HOME="$maven_home_candidate"
-else
+  for candidate in "${homes[@]}"; do
+    [[ -n "$candidate" && -x "$candidate/bin/mvn" ]] || continue
+    export M3_HOME="$candidate" MAVEN_HOME="$candidate"
+    return
+  done
   unset M3_HOME MAVEN_HOME
-fi
-unset candidate maven_home_candidate
+}
+_dotfiles_setup_maven_home
+unfunction _dotfiles_setup_maven_home
 export MAVEN_OPTS="${MAVEN_OPTS:---add-opens java.base/java.lang=ALL-UNNAMED}"
 
-# PATH and editor. Drop legacy entries inherited from an older parent shell before rebuilding
-# PATH, otherwise an upgraded tool can still resolve to the retired version.
+# Drop old tool versions inherited from a parent shell.
 path=(${path:#/opt/homebrew/lib/ruby/gems/3.4.0/bin})
 path=(${path:#$HOME/Library/Python/3.9/bin})
 path=(${path:#$HOME/Downloads/apache-maven-*/bin})
@@ -85,6 +77,7 @@ path=("${toolchain_paths[@]}" "${path[@]}")
 [[ -n ${M3_HOME:-} && -d "$M3_HOME/bin" ]] && path+=("$M3_HOME/bin")
 typeset -U path PATH
 unset toolchain_paths
+
 (( $+commands[nvim] )) && export EDITOR="${EDITOR:-nvim}"
 export VISUAL="${VISUAL:-${EDITOR:-vi}}"
 

@@ -1,13 +1,8 @@
-// Zed settings
-//
-// For information on how to configure Zed, see the Zed
-// documentation: https://zed.dev/docs/configuring-zed
-//
-// To see all of Zed's default settings without changing your
-// custom settings, run `zed: open default settings` from the
-// command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "$schema": "zed://schemas/settings",
   "base_keymap": "VSCode",
+
+  // Window controls
   "status_bar": {
     "show_active_file": false,
     "pending_keystrokes_indicator": true,
@@ -26,7 +21,8 @@
   "cursor_animation": {
     "enabled": true
   },
-  "$schema": "zed://schemas/settings",
+
+  // Editing
   "vim_mode": true,
   "relative_line_numbers": "enabled",
   "soft_wrap": "editor_width",
@@ -34,6 +30,8 @@
   "colorize_brackets": true,
   "lsp_document_colors": "border",
   "show_signature_help_after_edits": true,
+
+  // Icons and title bar
   "icon_theme": {
     "mode": "dark",
     "light": "Zed (Default)",
@@ -44,6 +42,8 @@
     "show_branch_name": true,
     "show_sign_in": false
   },
+
+  // Privacy and extensions
   "telemetry": {
     "diagnostics": false,
     "metrics": false
@@ -54,7 +54,8 @@
     "html": true,
     "rose-pine-theme": true
   },
-  "ui_font_weight": 400.0,
+
+  // Panels and assistant
   "project_panel": {
     "button": true,
     "dock": "right"
@@ -79,10 +80,17 @@
   "git_panel": {
     "dock": "right"
   },
+
+  // Fonts
+  "ui_font_weight": 400.0,
+  "ui_font_size": 15.0,
+  "buffer_font_size": 14.0,
   "buffer_font_weight": 450.0,
   "ui_font_family": ".SystemUIFont",
   "buffer_font_family": "JetBrainsMono Nerd Font Mono",
   "buffer_font_fallbacks": ["JetBrainsMono Nerd Font"],
+
+  // Terminal
   "terminal": {
     "toolbar": {
       "breadcrumbs": false
@@ -102,6 +110,8 @@
       }
     }
   },
+
+  // Gutter and Git
   "gutter": {
     "min_line_number_digits": 3
   },
@@ -112,14 +122,16 @@
       "delay_ms": 700
     }
   },
+
+  // Suggestions
   "edit_predictions": {
     "disabled_globs": [
       "**/zed/settings.json",
       "**/zed/keymap.json"
     ]
   },
-  "ui_font_size": 15.0,
-  "buffer_font_size": 14.0,
+
+  // Theme
   "theme": {
     "mode": "dark",
     "light": "Catppuccin Latte",
@@ -130,6 +142,8 @@
       "background.appearance": "transparent"
     }
   },
+
+  // Language servers
   "lsp": {
     "clangd": {
       "binary": {

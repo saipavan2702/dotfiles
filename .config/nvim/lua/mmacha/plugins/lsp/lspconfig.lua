@@ -2,6 +2,17 @@ local enabled_servers = require("mmacha.lsp.servers")
 
 local server_configs = {
     jdtls = require("mmacha.lsp.java"),
+    astro = {
+        before_init = function(_, config)
+            -- Prefer project TypeScript. Mason bundles a compatible SDK for standalone files.
+            local tsdk = require("lspconfig.util").get_typescript_server_path(config.root_dir)
+            if vim.fn.filereadable(tsdk .. "/typescript.js") == 0 then
+                tsdk = vim.fn.stdpath("data") .. "/mason/packages/astro-language-server/node_modules/typescript/lib"
+            end
+            config.init_options.typescript.tsdk = tsdk
+        end,
+    },
+
     lua_ls = {
         settings = {
             Lua = {

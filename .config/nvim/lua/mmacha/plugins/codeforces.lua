@@ -1,15 +1,24 @@
-local cf_path = vim.fs.joinpath(vim.fn.expand("~"), "cp-sublime")
+local home = vim.fn.expand("~")
+local cf_path = vim.fs.joinpath(home, "cp-sublime")
 local include_path = vim.fs.joinpath(vim.fn.stdpath("config"), "clangd", "include")
-local extractor_path = vim.fs.joinpath(vim.fn.expand("~"), ".cargo", "bin", "codeforces-extractor")
-local sublime_cpp_snippet = vim.fs.joinpath(
-    vim.fn.expand("~"),
-    "Library",
-    "Application Support",
-    "Sublime Text",
-    "Packages",
-    "User",
-    "batman.sublime-snippet"
-)
+local extractor_path = vim.fs.joinpath(home, ".cargo/bin/codeforces-extractor")
+local sublime_cpp_snippet = vim.fs.joinpath(home, "Library/Application Support/Sublime Text/Packages/User/batman.sublime-snippet")
+
+-- Use the same starter code in Sublime and Neovim.
+local function read_sublime_template()
+    if vim.fn.filereadable(sublime_cpp_snippet) == 0 then
+        return nil
+    end
+
+    local snippet = table.concat(vim.fn.readfile(sublime_cpp_snippet), "\n")
+    local template = snippet:match("<!%[CDATA%[(.*)%]%]>")
+    if not template or template == "" then
+        return nil
+    end
+
+    template = template:gsub("^%s*\n", ""):gsub("%s*$", "\n")
+    return vim.split(template, "\n", { plain = true })
+end
 
 local function ensure_cpp_template()
     local template_dir = vim.fs.joinpath(cf_path, "contests", "templates")
@@ -21,18 +30,7 @@ local function ensure_cpp_template()
 
     vim.fn.mkdir(template_dir, "p")
 
-    if vim.fn.filereadable(sublime_cpp_snippet) == 1 then
-        local snippet = table.concat(vim.fn.readfile(sublime_cpp_snippet), "\n")
-        local template = snippet:match("<!%[CDATA%[(.*)%]%]>")
-
-        if template and template ~= "" then
-            template = template:gsub("^%s*\n", ""):gsub("%s*$", "\n")
-            vim.fn.writefile(vim.split(template, "\n", { plain = true }), template_file)
-            return
-        end
-    end
-
-    vim.fn.writefile({
+    local lines = read_sublime_template() or {
         "#include <bits/stdc++.h>",
         "using namespace std;",
         "",
@@ -42,7 +40,8 @@ local function ensure_cpp_template()
         "",
         "    return 0;",
         "}",
-    }, template_file)
+    }
+    vim.fn.writefile(lines, template_file)
 end
 
 local function patch_fetch_problems()
@@ -54,6 +53,7 @@ local function patch_fetch_problems()
     end
 
     codeforces.fetch_problems = function(contest, save_dir, use_native_display, exit_function)
+        -- Older calls pass the completion callback as the third argument.
         if type(use_native_display) == "function" and exit_function == nil then
             exit_function = use_native_display
             use_native_display = codeforces.options.use_native_display

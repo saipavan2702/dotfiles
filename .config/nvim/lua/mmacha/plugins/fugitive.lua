@@ -8,7 +8,7 @@ return {
                 group = vim.api.nvim_create_augroup("myFugitive", {}),
                 pattern = "fugitive",
                 callback = function(event)
-                    local opts = { buffer = event.buf }
+                    local opts = { buf = event.buf }
                     vim.keymap.set("n", "<leader>gP", "<cmd>Git push<cr>", opts)
                     vim.keymap.set("n", "<leader>gU", "<cmd>Git pull --rebase<cr>", opts)
                     vim.keymap.set("n", "<leader>gT", ":Git push -u origin ", opts)
@@ -24,7 +24,7 @@ return {
                 local gs = package.loaded.gitsigns
 
                 local function map(mode, key, action, desc)
-                    vim.keymap.set(mode, key, action, { buffer = bufnr, desc = desc })
+                    vim.keymap.set(mode, key, action, { buf = bufnr, desc = desc })
                 end
 
                 -- Navigation

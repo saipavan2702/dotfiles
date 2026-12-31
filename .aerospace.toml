@@ -2,6 +2,7 @@
 # After that, you can edit ~/.aerospace.toml to your liking
 
 # Config version for compatibility and deprecations
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
 # Fallback value (if you omit the key): config-version = 1
 config-version = 2
 
@@ -11,6 +12,10 @@ after-startup-command = []
 
 # Start AeroSpace at login
 start-at-login = true
+
+# Automatically reload the config when the config file is saved
+# After setting this to true, reload once manually to start the auto-reloading
+# auto-reload-config = false
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true
@@ -51,6 +56,9 @@ persistent-workspaces = ["1", "2", "3", "B", "D", "G", "F", "W", "S", "T", "Z"]
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 # See: https://nikitabobko.github.io/AeroSpace/commands#mode
 on-mode-changed = []
+
+# Uncomment and set to true to focus the window under the pointer.
+# focus-follows-mouse.enabled = false
 
 # Window rules use the command-based matcher introduced in AeroSpace 0.21.
 # The older `if.app-id` form is still accepted, but is soft-deprecated.
