@@ -260,3 +260,8 @@ alias oci-curl='bash "$HOME/.oci/oci-curl.sh"'
 
 # Restart the SSH agent and load the existing smart-card provider on demand.
 alias pk='pkill -9 ssh-agent; eval `ssh-agent`; ssh-add -s /opt/homebrew/lib/opensc-pkcs11.so'
+
+
+# Host shortcuts
+alias xper='ssh -o StrictHostKeyChecking=no mmacha@100.96.48.158 -v'
+alias xper2='ssh -o StrictHostKeyChecking=no mmacha@100.92.140.77 -v'

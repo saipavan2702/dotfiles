@@ -1,8 +1,9 @@
 --no-folding
 --ignore=^references$
 --ignore=^scripts$
---ignore=\\.stowrc
---ignore=\\.gitignore
---ignore=^\\.github$
---ignore=^README\\.md$
+--ignore=[.]stowrc
+--ignore=[.]gitignore
+--ignore=^[.]github$
+--ignore=^README[.]md$
 --ignore=^nvim[.]log$
+--ignore=^.*[.]bak[0-9]*$

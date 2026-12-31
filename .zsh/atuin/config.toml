@@ -1,0 +1,8 @@
+auto_sync = false
+update_check = false
+filter_mode = "workspace"
+enter_accept = false
+secrets_filter = true
+history_filter = ['^\s']
+[sync]
+mode = "off"

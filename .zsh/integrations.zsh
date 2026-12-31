@@ -18,8 +18,7 @@ for init_tool in starship zoxide; do
     source <(_dotfiles_generate_init "${commands[$init_tool]}" "$init_tool" "${init_args[@]}")
   fi
 done
-unfunction _dotfiles_cached_init _dotfiles_generate_init
-unset zsh_init_cache init_tool init_args REPLY
+unset init_tool init_args
 
 # Homebrew ships these scripts: no generated cache or fzf subprocess needed.
 # Load before fzf-tab, which must own the final Tab binding.
@@ -33,3 +32,7 @@ if [[ -o zle && -t 0 ]] && (( $+commands[fzf] )); then
   fi
   unset fzf_shell_dir
 fi
+
+source "$DOTFILES_ZSH_DIR/history.zsh"
+unfunction _dotfiles_cached_init _dotfiles_generate_init
+unset zsh_init_cache REPLY

@@ -1,0 +1,12 @@
+{
+    "cmd": [
+        "/bin/bash",
+        "-c",
+        "exec \"$HOME/.local/bin/cp-sublime\" \"$1\"",
+        "cp-sublime",
+        "$file"
+    ],
+    "file_regex": "^(.+?):([0-9]+):([0-9]+): (.*)$",
+    "working_dir": "$file_path",
+    "selector": "source.c++"
+}
