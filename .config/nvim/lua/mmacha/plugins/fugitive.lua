@@ -4,26 +4,13 @@ return {
         config = function()
             vim.keymap.set("n", "<leader>gg", "<cmd>tabnew | Git | only<cr>", { desc = "Fugitive fullscreen tab" })
 
-            local group = vim.api.nvim_create_augroup("myFugitive", {})
-
-            vim.api.nvim_create_autocmd("BufWinEnter", {
-                group = group,
-                pattern = "*",
-                callback = function()
-                    if vim.bo.ft ~= "fugitive" then
-                        return
-                    end
-
-                    local opts = { buf = vim.api.nvim_get_current_buf(), remap = false }
-
-                    vim.keymap.set("n", "<leader>gP", function()
-                        vim.cmd.Git("push")
-                    end, opts)
-
-                    vim.keymap.set("n", "<leader>gU", function()
-                        vim.cmd.Git("pull --rebase")
-                    end, opts)
-
+            vim.api.nvim_create_autocmd("FileType", {
+                group = vim.api.nvim_create_augroup("myFugitive", {}),
+                pattern = "fugitive",
+                callback = function(event)
+                    local opts = { buffer = event.buf }
+                    vim.keymap.set("n", "<leader>gP", "<cmd>Git push<cr>", opts)
+                    vim.keymap.set("n", "<leader>gU", "<cmd>Git pull --rebase<cr>", opts)
                     vim.keymap.set("n", "<leader>gT", ":Git push -u origin ", opts)
                 end,
             })
@@ -36,8 +23,8 @@ return {
             on_attach = function(bufnr)
                 local gs = package.loaded.gitsigns
 
-                local function map(mode, l, r, desc)
-                    vim.keymap.set(mode, l, r, { buf = bufnr, desc = desc })
+                local function map(mode, key, action, desc)
+                    vim.keymap.set(mode, key, action, { buffer = bufnr, desc = desc })
                 end
 
                 -- Navigation
@@ -59,8 +46,8 @@ return {
                     gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
                 end, "Reset hunk")
 
-                map("n", "<leader>gS", gs.stage_buffer, "Stage buffer") -- stage whole buffer
-                map("n", "<leader>gR", gs.reset_buffer, "Reset buffer") -- unstage whole buffer
+                map("n", "<leader>gS", gs.stage_buffer, "Stage buffer")
+                map("n", "<leader>gR", gs.reset_buffer, "Reset buffer")
                 map("n", "<leader>gp", gs.preview_hunk, "Preview hunk")
                 map("n", "<leader>gbl", function()
                     gs.blame_line({ full = true })

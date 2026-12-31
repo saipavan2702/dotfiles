@@ -1,0 +1,12 @@
+#!/bin/bash
+# Sublime passes the source as a separate argument, including paths with spaces.
+set -euo pipefail
+source_file=${1:?Expected a C++ source file}
+cd "$(dirname "$source_file")"
+[[ -r input.txt ]] || { echo 'Missing input.txt next to the source file' >&2; exit 1; }
+
+build_dir=$(mktemp -d "${TMPDIR:-/tmp}/cp-sublime.XXXXXXXX")
+trap 'rm -f "$build_dir/program"; rmdir "$build_dir"' EXIT
+"$HOME/.local/bin/cp-g++" -std=gnu++20 -O2 -pipe -Wall -Wextra -Wshadow -DLOCAL \
+    "$source_file" -o "$build_dir/program"
+"$build_dir/program" < input.txt | tee output.txt

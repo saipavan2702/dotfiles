@@ -1,20 +1,5 @@
 # Aliases and shell helpers
 
-# Update the shell's separately managed components through one entry point.
-# Stop on failure, and let a new shell load the updated plugin binaries.
-zsh-update() {
-  if (( ! $+functions[zinit] )); then
-    print -u2 'zsh-update: Zinit is not loaded'
-    return 1
-  fi
-
-  print -r -- 'Updating Zinit and its plugins...'
-  zinit self-update || return
-  zinit update --all || return
-
-  print -r -- 'Shell updates complete. Open a new terminal tab to load them.'
-}
-
 # ============================================================================
 #                                   General
 # ============================================================================
@@ -47,10 +32,6 @@ ssh-insecure-hostkey() {
 # ============================================================================
 #                                 Diagnostics
 # ============================================================================
-ztprof() {
-  time ZSH_DEBUGRC=1 zsh -i -c exit
-}
-
 # Visual check for 24-bit terminal colour rendering; run with `truecolor`.
 truecolor() {
   command awk 'BEGIN {
@@ -174,14 +155,16 @@ alias gpob='quick_pull'
 export EZA_ICON_SPACING=1
 
 alias ls='eza --icons=always --color=always --group-directories-first'
-alias ll='eza -l --icons=always --color=always --group-directories-first'
-alias la='eza -la --icons=always --color=always --group-directories-first'
-alias llt='eza -l --sort=newest --icons=always --color=always --group-directories-first'
-alias lat='eza -la --sort=newest --icons=always --color=always --group-directories-first'
+alias ll='ls -l'
+alias la='ls -la'
+alias llt='ll --sort=newest'
+alias lat='la --sort=newest'
 
 # Usage: lt [depth] [eza options] [paths]; lta also includes hidden files.
 # No depth means unlimited recursion. Use ./123 for a numeric directory name.
 _eza_tree() {
+  local flags="$1"
+  shift
   local -a depth_args
 
   if [[ ${1-} == <-> ]]; then
@@ -193,45 +176,26 @@ _eza_tree() {
     shift
   fi
 
-  command eza -lTg \
-    --icons=always \
-    --color=always \
-    --group-directories-first \
+  command eza "$flags" --icons=always --color=always --group-directories-first \
     "${depth_args[@]}" "$@"
 }
 
-lt() {
-  _eza_tree "$@"
-}
-
-lta() {
-  if [[ ${1-} == <-> ]]; then
-    local depth="$1"
-    shift
-    _eza_tree "$depth" -a "$@"
-  else
-    _eza_tree -a "$@"
-  fi
-}
+lt()  { _eza_tree -lTg "$@"; }
+lta() { _eza_tree -lTga "$@"; }
 
 # ============================================================================
 #                                   Pomodoro
 # ============================================================================
-work() {
-  timer 60m && terminal-notifier \
+_pomodoro_timer() {
+  timer "$1" && terminal-notifier \
     -message 'Pomodoro' \
-    -title 'Work Timer is up! Take a Break 😊' \
+    -title "$2" \
     -appIcon "$HOME/Pictures/pumpkin.png" \
     -sound Crystal
 }
 
-rest() {
-  timer 10m && terminal-notifier \
-    -message 'Pomodoro' \
-    -title 'Break is over! Get back to work 😬' \
-    -appIcon "$HOME/Pictures/pumpkin.png" \
-    -sound Crystal
-}
+work() { _pomodoro_timer 60m 'Work Timer is up! Take a Break 😊'; }
+rest() { _pomodoro_timer 10m 'Break is over! Get back to work 😬'; }
 
 # ============================================================================
 #                                    Proxy

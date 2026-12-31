@@ -1,41 +1,39 @@
-# Record installed revisions only on an explicit refresh.
-_dotfiles_versions() {
-  emulate -L zsh
-  setopt pipefail
-  local item rev
-  for item in bin/zinit.git plugins/Aloxaf---fzf-tab plugins/zsh-users---zsh-autosuggestions; do
-    rev=$(command git -C "$HOME/.zinit/$item" rev-parse HEAD) || return 1
-    print -r -- "$item $rev"
-  done
-  local -a bins=("$HOME"/.zinit/plugins/michel-kraemer---zsh-patina/zsh-patina-*/zsh-patina(N*))
-  (( $#bins )) || { print -u2 'Missing Patina'; return 1; }
-  (cd "$HOME/.zinit" && command shasum -a 256 "${bins[1]#$HOME/.zinit/}")
-}
+# Update the shell's separately managed components through one entry point.
+# Stop on failure, and let a new shell load the updated plugin binaries.
+zsh-update() {
+  if (( ! $+functions[zinit] )); then
+    print -u2 'zsh-update: Zinit is not loaded'
+    return 1
+  fi
 
-zsh-lock() {
-  emulate -L zsh
-  local versions
-  versions=$(_dotfiles_versions) || return 1
-  print -r -- "$versions" >| "$DOTFILES_ZSH_DIR/plugins.lock"
+  print -r -- 'Updating Zinit and its plugins...'
+  zinit self-update || return
+  zinit update --all || return
+
+  print -r -- 'Shell updates complete. Open a new terminal tab to load them.'
 }
 
 zsh-doctor() {
   emulate -L zsh
-  local tool versions rc=0
+  local tool key widget binding rc=0
+
   for tool in git fzf atuin starship zoxide bat eza python3; do
     command -v "$tool" || { print "Missing $tool"; rc=1; }
   done
-  versions=$(_dotfiles_versions) || return 1
-  diff -u "$DOTFILES_ZSH_DIR/plugins.lock" - <<< "$versions" || rc=1
   [[ -s "$ZSH_COMPDUMP" ]] || { print 'Missing completion dump'; rc=1; }
-  local key widget binding
+
   for key widget in '^I' fzf-tab-complete '^R' atuin-search '^X^R' fzf-history-widget; do
     binding=$(bindkey "$key")
     print -r -- "$binding"
     [[ ${binding##* } == "$widget" ]] || { print "Expected $key to run $widget"; rc=1; }
   done
+
   (( rc )) || print 'Shell checks passed'
   return $rc
+}
+
+ztprof() {
+  time ZSH_DEBUGRC=1 zsh -i -c exit
 }
 
 zsh-bench() {

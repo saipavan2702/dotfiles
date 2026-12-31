@@ -74,13 +74,14 @@ path=(${path:#/opt/homebrew/lib/ruby/gems/3.4.0/bin})
 path=(${path:#$HOME/Library/Python/3.9/bin})
 path=(${path:#$HOME/Downloads/apache-maven-*/bin})
 
-toolchain_paths=()
+# Keep locally installed tools first, even when Homebrew provides the same command.
+toolchain_paths=(/usr/local/bin)
 [[ -d /opt/homebrew/opt/ruby/bin ]] && toolchain_paths+=(/opt/homebrew/opt/ruby/bin)
 [[ -d /opt/homebrew/bin ]] && toolchain_paths+=(/opt/homebrew/bin)
 [[ -n ${JAVA_HOME:-} && -d "$JAVA_HOME/bin" ]] && toolchain_paths+=("$JAVA_HOME/bin")
 toolchain_paths+=("$HOME/.local/bin")
 
-path=($toolchain_paths $path)
+path=("${toolchain_paths[@]}" "${path[@]}")
 [[ -n ${M3_HOME:-} && -d "$M3_HOME/bin" ]] && path+=("$M3_HOME/bin")
 typeset -U path PATH
 unset toolchain_paths
@@ -90,8 +91,6 @@ export VISUAL="${VISUAL:-${EDITOR:-vi}}"
 # SDKMAN: initialise only when the sdk command is first used.
 export SDKMAN_DIR="$HOME/.sdkman"
 if [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
-  # SDKMAN is available on first use without adding its framework and
-  # completion setup to every interactive shell.
   sdk() {
     unfunction sdk
     source "$SDKMAN_DIR/bin/sdkman-init.sh"
